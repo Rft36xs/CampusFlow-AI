@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-const BASE_URL = "https://" + "crispy-adventure-gg7jjqvqwvp299gp-8080.app.github.dev";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 const NOTICE_API_URL = `${BASE_URL}/api/notices`;
 
 export default function NoticeBoard({ isAdmin }) {
