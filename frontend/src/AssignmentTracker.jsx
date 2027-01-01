@@ -45,13 +45,23 @@ export default function AssignmentTracker() {
   };
 
   const handleToggleTask = async (id) => {
-    await fetch(`${TASK_API_URL}/${id}/toggle`, { method: "PUT" });
-    fetchTasks();
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
+    );
+    try {
+      await fetch(`${TASK_API_URL}/${id}/toggle`, { method: "PUT" });
+    } catch {
+      fetchTasks();
+    }
   };
 
   const handleDeleteTask = async (id) => {
-    await fetch(`${TASK_API_URL}/${id}`, { method: "DELETE" });
-    fetchTasks();
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+    try {
+      await fetch(`${TASK_API_URL}/${id}`, { method: "DELETE" });
+    } catch {
+      fetchTasks();
+    }
   };
 
   const getDueBadge = (dateStr, completed) => {
