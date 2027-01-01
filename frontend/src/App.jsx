@@ -11,6 +11,8 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPin, setAdminPin] = useState("");
   const [verifyingPin, setVerifyingPin] = useState(false);
+  const [pinError, setPinError] = useState("");
+  const [pinError, setPinError] = useState("");
   const [showPinInput, setShowPinInput] = useState(false);
   const [pin, setPin] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -24,6 +26,8 @@ export default function App() {
     e.preventDefault();
     if (!pin.trim()) return;
     setVerifyingPin(true);
+    setPinError("");
+    setPinError("");
     try {
       const res = await fetch(`${BASE_URL}/api/notices/verify-pin`, {
         method: "POST",
@@ -36,10 +40,12 @@ export default function App() {
         setShowPinInput(false);
         setPin("");
       } else {
-        alert("Galat Admin PIN! Server ne access reject kar diya.");
+        setPinError("Galat Admin PIN! Server ne access reject kar diya.");
       }
     } catch {
-      alert("Server se connection nahi ho paya.");
+      setPinError(
+        "Server se connection nahi ho paya. Thodi der baad try karein.",
+      );
     } finally {
       setVerifyingPin(false);
     }
@@ -315,7 +321,10 @@ export default function App() {
               </button>
             ) : (
               <button
-                onClick={() => setShowPinInput(!showPinInput)}
+                onClick={() => {
+                  setShowPinInput(!showPinInput);
+                  setPinError("");
+                }}
                 className="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg font-medium"
               >
                 Admin Login
@@ -331,7 +340,10 @@ export default function App() {
                 type="password"
                 placeholder="Enter Admin PIN"
                 value={pin}
-                onChange={(e) => setPin(e.target.value)}
+                onChange={(e) => {
+                  setPin(e.target.value);
+                  if (pinError) setPinError("");
+                }}
                 className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-32"
               />
               <button

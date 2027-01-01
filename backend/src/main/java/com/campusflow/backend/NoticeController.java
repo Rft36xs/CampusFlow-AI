@@ -48,6 +48,22 @@ public class NoticeController {
         return ResponseEntity.ok(noticeRepository.save(notice));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateNotice(
+            @RequestHeader(value = "X-Admin-Pin", required = false) String pin,
+            @PathVariable Long id,
+            @RequestBody Notice updatedNotice) {
+        if (!isValidPin(pin)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid Admin PIN");
+        }
+        return noticeRepository.findById(id).map(existing -> {
+            existing.setTitle(updatedNotice.getTitle());
+            existing.setCategory(updatedNotice.getCategory());
+            existing.setDescription(updatedNotice.getDescription());
+            return ResponseEntity.ok(noticeRepository.save(existing));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteNotice(
             @RequestHeader(value = "X-Admin-Pin", required = false) String pin,
