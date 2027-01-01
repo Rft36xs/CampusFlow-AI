@@ -4,7 +4,7 @@ const BASE_URL =
   import.meta.env.VITE_API_URL ||
   ["https://campusflow-backend-z39h", "onrender.com"].join(".");
 const CONTACT_URL = `${BASE_URL}/api/contact`;
-const WEB3_URL = "https://api." + "https://web3forms.com";
+const WEB3_URL = "https://" + ["api", "web3forms", "com"].join(".") + "/submit";
 const WEB3_KEY = "6e05f613-e681-4858-bfd0-e255763e368c";
 
 export default function ContactForm({ user, token }) {
