@@ -81,44 +81,6 @@ export default function LoginPortal({ onLoginSuccess }) {
           </p>
         </div>
 
-        {!isRegister && (
-          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
-            <p className="text-[11px] font-semibold text-slate-500 text-center uppercase tracking-wider">
-              One-Click Demo Portals
-            </p>
-            <div className="grid grid-cols-3 gap-1.5">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() =>
-                  quickDemoLogin("student@campus.edu", "student123")
-                }
-                className="py-2 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition"
-              >
-                👨‍🎓 Student
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() =>
-                  quickDemoLogin("faculty@campus.edu", "faculty123")
-                }
-                className="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition"
-              >
-                👩‍🏫 Faculty
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => quickDemoLogin("admin@campus.edu", "admin123")}
-                className="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition"
-              >
-                🛡️ Admin
-              </button>
-            </div>
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-3">
           {isRegister && (
             <>
