@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 const NOTICE_API_URL = `${BASE_URL}/api/notices`;
 
-export default function NoticeBoard({ isAdmin }) {
+export default function NoticeBoard({ isAdmin, adminPin }) {
   const [notices, setNotices] = useState([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -32,7 +32,10 @@ export default function NoticeBoard({ isAdmin }) {
     try {
       const res = await fetch(NOTICE_API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Pin": adminPin,
+        },
         body: JSON.stringify({ title, description, category }),
       });
       if (res.ok) {
@@ -47,7 +50,10 @@ export default function NoticeBoard({ isAdmin }) {
   };
 
   const handleDeleteNotice = async (id) => {
-    const res = await fetch(`${NOTICE_API_URL}/${id}`, { method: "DELETE" });
+    const res = await fetch(`${NOTICE_API_URL}/${id}`, {
+      method: "DELETE",
+      headers: { "X-Admin-Pin": adminPin },
+    });
     if (res.ok) setNotices(notices.filter((n) => n.id !== id));
   };
 

@@ -4,12 +4,13 @@ import { jsPDF } from "jspdf";
 import AssignmentTracker from "./AssignmentTracker";
 import NoticeBoard from "./NoticeBoard";
 
-const AI_API_URL = import.meta.env.VITE_API_URL
-  ? `${import.meta.env.VITE_API_URL}/api/ai/ask`
-  : "https://onrender.com";
+const BASE_URL = import.meta.env.VITE_API_URL || "https://onrender.com";
+const AI_API_URL = `${BASE_URL}/api/ai/ask`;
 
 export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminPin, setAdminPin] = useState("");
+  const [verifyingPin, setVerifyingPin] = useState(false);
   const [showPinInput, setShowPinInput] = useState(false);
   const [pin, setPin] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -19,14 +20,28 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
-  const handleAdminToggle = (e) => {
+  const handleAdminToggle = async (e) => {
     e.preventDefault();
-    if (pin === "1234") {
-      setIsAdmin(true);
-      setShowPinInput(false);
-      setPin("");
-    } else {
-      alert("Galat Admin PIN! (Hint: 1234)");
+    if (!pin.trim()) return;
+    setVerifyingPin(true);
+    try {
+      const res = await fetch(`${BASE_URL}/api/notices/verify-pin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin }),
+      });
+      if (res.ok) {
+        setIsAdmin(true);
+        setAdminPin(pin);
+        setShowPinInput(false);
+        setPin("");
+      } else {
+        alert("Galat Admin PIN! Server ne access reject kar diya.");
+      }
+    } catch {
+      alert("Server se connection nahi ho paya.");
+    } finally {
+      setVerifyingPin(false);
     }
   };
 
@@ -290,7 +305,10 @@ export default function App() {
             </span>
             {isAdmin ? (
               <button
-                onClick={() => setIsAdmin(false)}
+                onClick={() => {
+                  setIsAdmin(false);
+                  setAdminPin("");
+                }}
                 className="text-xs bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg font-medium"
               >
                 Logout
@@ -311,7 +329,7 @@ export default function App() {
             >
               <input
                 type="password"
-                placeholder="PIN (1234)"
+                placeholder="Enter Admin PIN"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-32"
@@ -396,7 +414,7 @@ export default function App() {
         </div>
 
         <AssignmentTracker />
-        <NoticeBoard isAdmin={isAdmin} />
+        <NoticeBoard isAdmin={isAdmin} adminPin={adminPin} />
       </div>
     </div>
   );
