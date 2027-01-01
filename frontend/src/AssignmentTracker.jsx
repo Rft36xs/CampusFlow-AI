@@ -8,6 +8,7 @@ export default function AssignmentTracker() {
   const [subject, setSubject] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     fetchTasks();
@@ -64,6 +65,14 @@ export default function AssignmentTracker() {
     }
   };
 
+  const isTaskOverdue = (dateStr, completed) => {
+    if (completed || !dateStr || dateStr === "No deadline") return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const due = new Date(dateStr + "T00:00:00");
+    return !isNaN(due.getTime()) && due < today;
+  };
+
   const getDueBadge = (dateStr, completed) => {
     if (completed) {
       return {
@@ -111,11 +120,44 @@ export default function AssignmentTracker() {
     };
   };
 
+  const totalCount = tasks.length;
+  const completedCount = tasks.filter((t) => t.completed).length;
+  const pendingCount = totalCount - completedCount;
+  const overdueCount = tasks.filter((t) =>
+    isTaskOverdue(t.dueDate, t.completed),
+  ).length;
+  const progressPercent =
+    totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+
+  const filteredTasks = tasks.filter((t) => {
+    if (filter === "pending") return !t.completed;
+    if (filter === "completed") return t.completed;
+    if (filter === "overdue") return isTaskOverdue(t.dueDate, t.completed);
+    return true;
+  });
+
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-emerald-600">
-      <h2 className="text-xl font-bold text-emerald-700 mb-4">
-        📚 Assignment &amp; Exam Tracker
-      </h2>
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <h2 className="text-xl font-bold text-emerald-700">
+          📚 Assignment &amp; Exam Tracker
+        </h2>
+        {totalCount > 0 && (
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            {completedCount}/{totalCount} Done ({progressPercent}%)
+          </span>
+        )}
+      </div>
+
+      {totalCount > 0 && (
+        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
+          <div
+            className="bg-emerald-600 h-full transition-all duration-300"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+      )}
+
       <form
         onSubmit={handleAddTask}
         className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4"
@@ -150,13 +192,39 @@ export default function AssignmentTracker() {
         </div>
       </form>
 
+      {totalCount > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {[
+            { id: "all", label: `All (${totalCount})` },
+            { id: "pending", label: `Pending (${pendingCount})` },
+            { id: "overdue", label: `Overdue (${overdueCount})` },
+            { id: "completed", label: `Completed (${completedCount})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                filter === tab.id
+                  ? "bg-emerald-600 text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="space-y-2">
-        {tasks.length === 0 ? (
+        {filteredTasks.length === 0 ? (
           <p className="text-slate-400 text-center py-4 text-sm">
-            Koi pending assignment nahi hai!
+            {totalCount === 0
+              ? "Koi pending assignment nahi hai!"
+              : "Is filter mein koi assignment nahi hai."}
           </p>
         ) : (
-          tasks.map((t) => {
+          filteredTasks.map((t) => {
             const badge = getDueBadge(t.dueDate, t.completed);
             return (
               <div
