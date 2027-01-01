@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "https://onrender.com";
 const NOTICE_API_URL = `${BASE_URL}/api/notices`;
@@ -10,6 +10,14 @@ export default function NoticeBoard({ isAdmin, adminPin }) {
   const [description, setDescription] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [editingId, setEditingId] = useState(null);
+  const descRef = useRef(null);
+
+  useEffect(() => {
+    if (descRef.current) {
+      descRef.current.style.height = "auto";
+      descRef.current.style.height = descRef.current.scrollHeight + "px";
+    }
+  }, [description]);
 
   useEffect(() => {
     fetchNotices();
@@ -144,11 +152,12 @@ export default function NoticeBoard({ isAdmin, adminPin }) {
           </div>
 
           <textarea
+            ref={descRef}
             placeholder="Notice Description..."
             rows="2"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white resize-none overflow-hidden transition-[height] duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
           />
 
           <button
