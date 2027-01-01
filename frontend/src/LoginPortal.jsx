@@ -137,7 +137,7 @@ export default function LoginPortal({ onLoginSuccess }) {
 
           <input
             type="email"
-            placeholder="College Email (e.g., student@campus.edu)"
+            placeholder="Email Address"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
