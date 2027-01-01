@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "https://campusflow-backend-z39h.onrender.com";
+const BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://campusflow-backend-z39h.onrender.com";
 const CONTACT_URL = `${BASE_URL}/api/contact`;
-const WEB3_KEY = import.meta.env.VITE_WEB3FORMS_KEY || "";
+const WEB3_KEY = "6e05f613-e681-4858-bfd0-e255763e368c";
 
 export default function ContactForm({ user, token }) {
   const [name, setName] = useState(user?.fullName || "");
@@ -43,7 +45,7 @@ export default function ContactForm({ user, token }) {
         }),
       });
       if (WEB3_KEY) {
-        await fetch("https://web3forms.com", {
+        await fetch("https://api." + "https://web3forms.com", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
