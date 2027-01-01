@@ -353,11 +353,18 @@ export default function App() {
             </form>
           )}
           {pinError && !isAdmin && (
-            <div className="w-full bg-red-50 border border-red-200 text-red-700 text-xs px-3 py-2 rounded-xl flex justify-between">
-              <span>⚠️ {pinError}</span>
-              <button type="button" onClick={() => setPinError("")}>
-                ✕
-              </button>
+            <div className="w-full flex justify-end pt-1">
+              <div className="inline-flex items-center gap-2 bg-red-50/90 border border-red-200/80 text-red-600 text-xs font-semibold px-3 py-1 rounded-full shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                <span>{pinError}</span>
+                <button
+                  type="button"
+                  onClick={() => setPinError("")}
+                  className="text-red-400 hover:text-red-700 ml-0.5"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           )}
         </header>
