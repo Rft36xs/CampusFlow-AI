@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 
 const BASE_URL =
   import.meta.env.VITE_API_URL ||
-  ["https://campusflow-backend-z39h", "onrender.com"].join(".");
+  "https://" + ["campusflow-backend-z39h", "onrender", "com"].join(".");
 const CONTACT_URL = `${BASE_URL}/api/contact`;
 const WEB3_URL = "https://" + ["api", "web3forms", "com"].join(".") + "/submit";
 const WEB3_KEY = "6e05f613-e681-4858-bfd0-e255763e368c";
@@ -23,10 +23,12 @@ export default function ContactForm({ user, token }) {
   }, [isAdmin]);
 
   const fetchInbox = async () => {
-    const res = await fetch(CONTACT_URL, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok) setInbox(await res.json());
+    try {
+      const res = await fetch(CONTACT_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) setInbox(await res.json());
+    } catch {}
   };
 
   const handleSubmit = async (e) => {
@@ -34,6 +36,9 @@ export default function ContactForm({ user, token }) {
     if (!name.trim() || !email.trim() || !message.trim()) return;
     setSending(true);
     setStatusMsg("");
+    let dbOk = false;
+    let mailOk = false;
+
     try {
       const res = await fetch(CONTACT_URL, {
         method: "POST",
@@ -45,29 +50,36 @@ export default function ContactForm({ user, token }) {
           message,
         }),
       });
-      if (WEB3_KEY) {
-        await fetch("https://api." + "https://web3forms.com", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            access_key: WEB3_KEY,
-            name,
-            email,
-            subject: `CampusFlow: ${subject}`,
-            message,
-          }),
-        });
-      }
-      if (res.ok) {
-        setSubject("");
-        setMessage("");
-        setStatusMsg("✅ Query sent! Admin & Email team will respond soon.");
-        if (isAdmin) fetchInbox();
-      }
-    } catch {
-      setStatusMsg("⚠️ Could not send message. Try again.");
-    } finally {
-      setSending(false);
+      dbOk = res.ok;
+    } catch {}
+
+    try {
+      const wRes = await fetch(WEB3_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: WEB3_KEY,
+          name,
+          email,
+          subject: `CampusFlow: ${subject || "Query"}`,
+          message,
+        }),
+      });
+      const wData = await wRes.json();
+      mailOk = wRes.ok && wData.success;
+    } catch {}
+
+    setSending(false);
+    if (dbOk || mailOk) {
+      setSubject("");
+      setMessage("");
+      setStatusMsg("✅ Query sent successfully!");
+      if (isAdmin) fetchInbox();
+    } else {
+      setStatusMsg("⚠️ Server waking up, wait 20s and tap Send again.");
     }
   };
 
