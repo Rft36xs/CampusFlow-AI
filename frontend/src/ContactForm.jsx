@@ -43,7 +43,7 @@ export default function ContactForm({ user, token }) {
         }),
       });
       if (WEB3_KEY) {
-        await fetch("https://api.https://web3forms.com", {
+        await fetch("https://web3forms.com", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
