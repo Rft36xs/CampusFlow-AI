@@ -40,6 +40,23 @@ export default function App() {
     } catch { setAiReply("Server error."); }
     finally { setLoadingAi(false); }
   };
+  const [copied, setCopied] = useState(false);
+
+    const handleCopyReply = () => {
+        if (!aiReply) return;
+            navigator.clipboard.writeText(aiReply);
+                setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                      };
+
+                        const handleDownloadNotes = () => {
+                            if (!aiReply) return;
+                                const blob = new Blob([aiReply], { type: "text/plain;charset=utf-8" });
+                                    const link = document.createElement("a");
+                                        link.href = URL.createObjectURL(blob);
+                                            link.download = "CampusFlow-AI-Notes.txt";
+                                                link.click();
+                                                  };
 
   return (
     <div className="min-h-screen bg-slate-100 p-4 md:p-8">
@@ -82,7 +99,25 @@ export default function App() {
           </form>
           {aiReply && (
             <div className="mt-4 p-5 bg-purple-50/70 border border-purple-200 rounded-xl text-slate-800 text-sm leading-relaxed space-y-2">
-              <ReactMarkdown>{aiReply}</ReactMarkdown>
+              <ReactMarkdown>{aiReply}</ReactMarkdown>            <div className="flex gap-2 mt-3">
+                            <button
+                                            type="button"
+                                                            onClick={handleCopyReply}
+                                                                            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-100 text-purple-700 hover:bg-purple-200"
+                                                                                          >
+                                                                                                          {copied ? "✅ Copied!" : "📋 Copy Reply"}
+                                                                                                                        </button>
+
+                                                                                                                                      <button
+                                                                                                                                                      type="button"
+                                                                                                                                                                      onClick={handleDownloadNotes}
+                                                                                                                                                                                      className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200"
+                                                                                                                                                                                                    >
+                                                                                                                                                                                                                    ⬇️ Download Notes
+                                                                                                                                                                                                                                  </button>
+                                                                                                                                                                                                                                              </div>
+
+                                                                                                                                                                                                                                              
             </div>
           )}
         </div>
