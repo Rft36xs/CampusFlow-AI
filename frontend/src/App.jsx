@@ -1,6 +1,6 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { jsPDF } from "jspdf";
+import { downloadModernPdf } from "./pdfExport";
 import AssignmentTracker from "./AssignmentTracker";
 import NoticeBoard from "./NoticeBoard";
 import LoginPortal from "./LoginPortal";
