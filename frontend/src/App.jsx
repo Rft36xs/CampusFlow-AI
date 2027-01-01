@@ -42,14 +42,108 @@ export default function App() {
   };
   const [copied, setCopied] = useState(false);
 
-    const handleCopyReply = () => {
-        if (!aiReply) return;
-            navigator.clipboard.writeText(aiReply);
-                setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                      };
 
-           const handleDownloadNotes = () => {
+
+
+     const [copied, setCopied] = useState(false);
+
+  const handleCopyReply = () => {
+    if (!aiReply) return;
+    navigator.clipboard.writeText(aiReply);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownloadNotes = () => {
+    const contentEl = document.getElementById("ai-reply-content");
+    if (!contentEl) return;
+
+    const cloned = contentEl.cloneNode(true);
+    cloned.querySelectorAll(".code-copy-btn").forEach((btn) => btn.remove());
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8" />
+        <title>CampusFlow AI - Study Notes</title>
+        <style>
+          @page { margin: 16mm; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; line-height: 1.65; font-size: 13.5px; margin: 0; }
+          .pdf-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 16px; }
+          .pdf-title { font-size: 22px; font-weight: 800; color: #1e3a8a; margin: 0 0 4px 0; }
+          .pdf-sub { font-size: 12px; color: #64748b; margin: 0; }
+          h1, h2, h3 { color: #1d4ed8; margin-top: 18px; margin-bottom: 8px; font-weight: 700; }
+          h3 { font-size: 15px; }
+          p { margin: 8px 0; }
+          ul, ol { padding-left: 20px; margin: 8px 0; }
+          li { margin-bottom: 5px; }
+          strong { color: #0f172a; }
+          hr { border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+          pre { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; word-wrap: break-word; font-family: Consolas, monospace; font-size: 12px; color: #0f172a; margin: 10px 0; }
+          code { font-family: Consolas, monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+          pre code { background: transparent; padding: 0; }
+        </style>
+      </head>
+      <body>
+        <div class="pdf-header">
+          <h1 class="pdf-title">CampusFlow AI — Study Notes</h1>
+          <p class="pdf-sub">Generated Smart Notes &amp; Code Reference</p>
+        </div>
+        ${cloned.innerHTML}
+      </body>
+      </html>
+    `);
+    doc.close();
+
+    iframe.contentWindow.focus();
+    setTimeout(() => {
+      iframe.contentWindow.print();
+      setTimeout(() => document.body.removeChild(iframe), 1000);
+    }, 300);
+  };
+
+  const CodeBlock = ({ children, ...props }) => {
+    const [codeCopied, setCodeCopied] = useState(false);
+    const handleCopyCode = (e) => {
+      const codeText = e.currentTarget.parentElement.querySelector("code")?.innerText || "";
+      navigator.clipboard.writeText(codeText);
+      setCodeCopied(true);
+      setTimeout(() => setCodeCopied(false), 2000);
+    };
+    return (
+      <div className="relative group my-2">
+        <button
+          type="button"
+          onClick={handleCopyCode}
+          className="code-copy-btn absolute top-2 right-2 px-2.5 py-1 text-[11px] font-semibold rounded bg-slate-700 text-slate-100 hover:bg-slate-600 border border-slate-500"
+        >
+          {codeCopied ? "✅ Copied" : "📋 Copy"}
+        </button>
+        <pre {...props} className="overflow-x-auto bg-slate-900 text-slate-100 p-3 pt-9 rounded-lg text-xs">
+          {children}
+        </pre>
+      </div>
+    );
+  };
+
+
+
+
+
+
+
     if (!aiReply) return;
     const cleanText = aiReply
       .replace(/### (.*)/g, "<h3>$1</h3>")
@@ -108,12 +202,17 @@ export default function App() {
           {aiReply && (
                       
                                 <div className="mt-4 p-5 bg-purple-50/70 border border-purple-200 rounded-xl text-slate-800 text-sm leading-relaxed space-y-2 overflow-hidden break-words [&_pre]:overflow-x-auto [&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:p-3 [&_pre]:rounded-lg [&_pre]:my-2 [&_code]:text-xs">
-                                  
-                      
-                      
-                      charsetcharset
 
-              <ReactMarkdown>{aiReply}</ReactMarkdown>            <div className="flex gap-2 mt-3">
+                      
+                      
+                    
+
+                      <div id="ai-reply-content">
+              <ReactMarkdown components={{ pre: CodeBlock }}>
+                {aiReply}
+              </ReactMarkdown>
+            </div>
+     <div className="flex gap-2 mt-3">
                             <button
                                             type="button"
                                                             onClick={handleCopyReply}
