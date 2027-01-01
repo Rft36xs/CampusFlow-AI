@@ -61,7 +61,7 @@ public class AiController {
         String prompt = payload.get("prompt");
         String context = buildCampusContext(authHeader);
         String host = "generativelanguage" + ".googleapis" + ".com";
-        String path = "/v1beta/models/gemini-2.5-flash-lite:generateContent?key=";
+        String path = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
         String url = "https://" + host + path + apiKey;
 
         String fullPrompt = "You are CampusFlow AI, a smart campus study & helpdesk assistant. "
