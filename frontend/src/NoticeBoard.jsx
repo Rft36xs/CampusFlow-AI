@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 const BASE_URL = import.meta.env.VITE_API_URL || "https://onrender.com";
 const NOTICE_API_URL = `${BASE_URL}/api/notices`;
 
-export default function NoticeBoard({ isAdmin, adminPin }) {
+export default function NoticeBoard({ isAdmin, token }) {
   const [notices, setNotices] = useState([]);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("General");
@@ -51,7 +51,7 @@ export default function NoticeBoard({ isAdmin, adminPin }) {
       method,
       headers: {
         "Content-Type": "application/json",
-        "X-Admin-Pin": adminPin,
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ title, category, description }),
     });
@@ -78,7 +78,7 @@ export default function NoticeBoard({ isAdmin, adminPin }) {
     if (editingId === id) resetForm();
     const res = await fetch(`${NOTICE_API_URL}/${id}`, {
       method: "DELETE",
-      headers: { "X-Admin-Pin": adminPin },
+      headers: { Authorization: `Bearer ${token}` },
     });
     if (!res.ok) fetchNotices();
   };
