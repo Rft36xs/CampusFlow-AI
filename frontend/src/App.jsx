@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
+import html2pdf from "html2pdf.js";
 import AssignmentTracker from "./AssignmentTracker";
 import NoticeBoard from "./NoticeBoard";
 
@@ -16,6 +17,7 @@ export default function App() {
   const [aiReply, setAiReply] = useState("");
   const [loadingAi, setLoadingAi] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const handleAdminToggle = (e) => {
     e.preventDefault();
@@ -60,34 +62,53 @@ export default function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDownloadNotes = () => {
+  const handleDownloadNotes = async () => {
     const contentEl = document.getElementById("ai-reply-content");
     if (!contentEl) return;
+    setDownloadingPdf(true);
 
-    const cloned = contentEl.cloneNode(true);
-    cloned.querySelectorAll(".code-copy-btn").forEach((btn) => btn.remove());
+    try {
+      const cloned = contentEl.cloneNode(true);
+      cloned.querySelectorAll(".code-copy-btn").forEach((btn) => btn.remove());
 
-    const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    document.body.appendChild(iframe);
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = `
+        <style>
+          .pdf-wrap { font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6; font-size: 13px; padding: 10px; background: #ffffff; }
+          .pdf-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; }
+          .pdf-title { font-size: 20px; font-weight: 800; color: #1e3a8a; margin: 0 0 4px 0; }
+          .pdf-sub { font-size: 11px; color: #64748b; margin: 0; }
+          h1, h2, h3 { color: #1d4ed8; margin-top: 16px; margin-bottom: 6px; font-weight: 700; page-break-after: avoid; break-after: avoid; }
+          p, li { page-break-inside: avoid; break-inside: avoid; }
+          ul, ol { padding-left: 20px; margin: 6px 0; }
+          li { margin-bottom: 4px; }
+          strong { color: #0f172a; }
+          pre { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; padding: 10px 12px !important; border-radius: 6px; white-space: pre-wrap; word-wrap: break-word; font-family: Consolas, monospace; font-size: 11.5px; margin: 10px 0; page-break-inside: avoid; break-inside: avoid; }
+          code { font-family: Consolas, monospace; background: #f1f5f9; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 11.5px; }
+          pre code { background: transparent; padding: 0; color: #0f172a !important; }
+        </style>
+        <div class="pdf-wrap">
+          <div class="pdf-header">
+            <div class="pdf-title">🎓 CampusFlow AI — Study Notes</div>
+            <div class="pdf-sub">Generated Smart Notes &amp; Code Reference</div>
+          </div>
+          ${cloned.innerHTML}
+        </div>
+      `;
 
-    const doc = iframe.contentWindow.document;
-    doc.open();
-    doc.write(
-      `<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>CampusFlow AI - Study Notes</title><style>@page{margin:16mm}body{font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;line-height:1.65;font-size:13.5px;margin:0}.pdf-header{border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:16px}.pdf-title{font-size:22px;font-weight:800;color:#1e3a8a;margin:0 0 4px 0}.pdf-sub{font-size:12px;color:#64748b;margin:0}h1,h2,h3{color:#1d4ed8;margin-top:18px;margin-bottom:8px;font-weight:700}h3{font-size:15px}p{margin:8px 0}ul,ol{padding-left:20px;margin:8px 0}li{margin-bottom:5px}strong{color:#0f172a}hr{border:0;border-top:1px solid #e2e8f0;margin:14px 0}pre{background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #2563eb;padding:10px 12px;border-radius:6px;white-space:pre-wrap;word-wrap:break-word;font-family:Consolas,monospace;font-size:12px;color:#0f172a;margin:10px 0}code{font-family:Consolas,monospace;background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:12px}pre code{background:transparent;padding:0}</style></head><body><div class="pdf-header"><h1 class="pdf-title">CampusFlow AI — Study Notes</h1><p class="pdf-sub">Generated Smart Notes &amp; Code Reference</p></div>${cloned.innerHTML}</body></html>`,
-    );
-    doc.close();
+      const opt = {
+        margin: [12, 12, 12, 12],
+        filename: "CampusFlow-AI-Notes.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["avoid-all", "css", "legacy"] },
+      };
 
-    iframe.contentWindow.focus();
-    setTimeout(() => {
-      iframe.contentWindow.print();
-      setTimeout(() => document.body.removeChild(iframe), 1000);
-    }, 300);
+      await html2pdf().set(opt).from(wrapper).save();
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   const CodeBlock = ({ children, ...props }) => {
@@ -233,9 +254,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleDownloadNotes}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200"
+                  disabled={downloadingPdf}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 disabled:opacity-50"
                 >
-                  ⬇️ Save as PDF
+                  {downloadingPdf ? "⏳ Generating PDF..." : "⬇️ Download PDF"}
                 </button>
               </div>
             </div>
