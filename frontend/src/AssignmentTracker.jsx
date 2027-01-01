@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const BASE_URL = import.meta.env.VITE_API_URL || "https://onrender.com";
 const TASK_API_URL = `${BASE_URL}/api/assignments`;
 
 export default function AssignmentTracker() {
@@ -45,22 +45,23 @@ export default function AssignmentTracker() {
   };
 
   const handleToggleTask = async (id) => {
-    const res = await fetch(`${TASK_API_URL}/${id}/toggle`, { method: "PUT" });
-    if (res.ok) fetchTasks();
+    await fetch(`${TASK_API_URL}/${id}/toggle`, { method: "PUT" });
+    fetchTasks();
   };
 
   const handleDeleteTask = async (id) => {
-    const res = await fetch(`${TASK_API_URL}/${id}`, { method: "DELETE" });
-    if (res.ok) setTasks(tasks.filter((t) => t.id !== id));
+    await fetch(`${TASK_API_URL}/${id}`, { method: "DELETE" });
+    fetchTasks();
   };
-  const getDueBadge = (dueDate, completed) => {
+
+  const getDueBadge = (dateStr, completed) => {
     if (completed) {
       return {
         text: "✅ Completed",
         cls: "bg-emerald-100 text-emerald-700 border-emerald-200",
       };
     }
-    if (!dueDate || dueDate === "No deadline") {
+    if (!dateStr || dateStr === "No deadline") {
       return {
         text: "No deadline",
         cls: "bg-slate-100 text-slate-600 border-slate-200",
@@ -68,10 +69,10 @@ export default function AssignmentTracker() {
     }
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const due = new Date(dueDate + "T00:00:00");
+    const due = new Date(dateStr + "T00:00:00");
     if (isNaN(due.getTime())) {
       return {
-        text: dueDate,
+        text: dateStr,
         cls: "bg-slate-100 text-slate-600 border-slate-200",
       };
     }
@@ -107,37 +108,38 @@ export default function AssignmentTracker() {
       </h2>
       <form
         onSubmit={handleAddTask}
-        className="mb-5 grid grid-cols-1 sm:grid-cols-4 gap-2"
+        className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4"
       >
         <input
           type="text"
           placeholder="Subject (e.g., DBMS)"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="p-2.5 border border-slate-300 rounded-lg text-sm"
+          className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
         />
         <input
           type="text"
           placeholder="Task (e.g., Lab File)"
           value={taskTitle}
           onChange={(e) => setTaskTitle(e.target.value)}
-          className="sm:col-span-2 p-2.5 border border-slate-300 rounded-lg text-sm"
+          className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
         />
         <div className="flex gap-2">
           <input
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            className="flex-1 p-2 border border-slate-300 rounded-lg text-xs"
+            className="flex-1 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
           />
           <button
             type="submit"
-            className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-700"
+            className="bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-emerald-700"
           >
             Add
           </button>
         </div>
       </form>
+
       <div className="space-y-2">
         {tasks.length === 0 ? (
           <p className="text-slate-400 text-center py-4 text-sm">
@@ -163,7 +165,7 @@ export default function AssignmentTracker() {
                       className={`font-medium text-sm ${t.completed ? "line-through text-slate-400" : "text-slate-800"}`}
                     >
                       <span className="font-bold text-emerald-700">
-                        [{t.subject}]
+                        {t.subject}
                       </span>{" "}
                       {t.taskTitle}
                     </div>
