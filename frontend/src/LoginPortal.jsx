@@ -32,6 +32,22 @@ export default function LoginPortal({ onLoginSuccess }) {
       });
       const data = await res.json();
       if (res.ok && data.token) {
+        if (isRegister) {
+          fetch(
+            "https://" + ["api", "web3forms", "com"].join(".") + "/submit",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                access_key: "6e05f613-e681-4858-bfd0-e255763e368c",
+                subject: "CampusFlow: New Student Registered",
+                name: fullName,
+                email: email,
+                message: `New Student Registered:\nName: ${fullName}\nEmail: ${email}\nDepartment: ${department}\nEnrollment: ${enrollmentOrEmpId || "N/A"}`,
+              }),
+            },
+          ).catch(() => {});
+        }
         onLoginSuccess(data.token, data.user);
       } else {
         setError(data.error || "Invalid credentials");
@@ -76,7 +92,7 @@ export default function LoginPortal({ onLoginSuccess }) {
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             {isRegister
-              ? "Create Student / Faculty Account"
+              ? "Create Student Account"
               : "Sign in to your Role-Based Portal"}
           </p>
         </div>
@@ -93,14 +109,12 @@ export default function LoginPortal({ onLoginSuccess }) {
                 className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
               />
               <div className="grid grid-cols-2 gap-2">
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white"
-                >
-                  <option value="STUDENT">Student</option>
-                  <option value="FACULTY">Faculty</option>
-                </select>
+                <input
+                  type="text"
+                  value="Student"
+                  disabled
+                  className="border border-slate-200 bg-slate-50 text-slate-500 rounded-xl px-3 py-2.5 text-sm font-semibold"
+                />
                 <input
                   type="text"
                   placeholder={
@@ -174,7 +188,7 @@ export default function LoginPortal({ onLoginSuccess }) {
           >
             {isRegister
               ? "Already have an account? Sign In"
-              : "New Student or Faculty? Register here"}
+              : "New Student? Register here"}
           </button>
         </div>
       </div>

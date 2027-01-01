@@ -54,7 +54,7 @@ public class AuthController {
         String role = String.valueOf(b.getOrDefault("role", "STUDENT")).toUpperCase();
         if (email.isEmpty() || pass.length() < 6 || name.isEmpty())
             return ResponseEntity.badRequest().body(Map.of("error", "Fill all fields (min 6-char password)"));
-        if (!List.of("STUDENT", "FACULTY").contains(role)) role = "STUDENT";
+        role = "STUDENT";
         if (userRepo.findByEmail(email).isPresent())
             return ResponseEntity.status(409).body(Map.of("error", "Email already exists"));
         User u = new User(); u.setEmail(email); u.setPasswordHash(jwtUtil.hashPassword(pass));
