@@ -53,6 +53,52 @@ export default function AssignmentTracker() {
     const res = await fetch(`${TASK_API_URL}/${id}`, { method: "DELETE" });
     if (res.ok) setTasks(tasks.filter((t) => t.id !== id));
   };
+  const getDueBadge = (dueDate, completed) => {
+    if (completed) {
+      return {
+        text: "✅ Completed",
+        cls: "bg-emerald-100 text-emerald-700 border-emerald-200",
+      };
+    }
+    if (!dueDate || dueDate === "No deadline") {
+      return {
+        text: "No deadline",
+        cls: "bg-slate-100 text-slate-600 border-slate-200",
+      };
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const due = new Date(dueDate + "T00:00:00");
+    if (isNaN(due.getTime())) {
+      return {
+        text: dueDate,
+        cls: "bg-slate-100 text-slate-600 border-slate-200",
+      };
+    }
+    const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) {
+      return {
+        text: `🚨 Overdue (${Math.abs(diffDays)}d)`,
+        cls: "bg-red-100 text-red-700 border-red-200",
+      };
+    }
+    if (diffDays === 0) {
+      return {
+        text: "🔥 Due Today",
+        cls: "bg-orange-100 text-orange-700 border-orange-200",
+      };
+    }
+    if (diffDays <= 3) {
+      return {
+        text: `⏳ ${diffDays}d left`,
+        cls: "bg-amber-100 text-amber-800 border-amber-200",
+      };
+    }
+    return {
+      text: `📅 ${diffDays}d left`,
+      cls: "bg-sky-100 text-sky-700 border-sky-200",
+    };
+  };
 
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-emerald-600">
@@ -98,38 +144,50 @@ export default function AssignmentTracker() {
             Koi pending assignment nahi hai!
           </p>
         ) : (
-          tasks.map((t) => (
-            <div
-              key={t.id}
-              className="p-3 border border-slate-200 rounded-xl flex justify-between items-center bg-slate-50/60"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={t.completed}
-                  onChange={() => handleToggleTask(t.id)}
-                  className="w-4 h-4 accent-emerald-600 cursor-pointer"
-                />
-                <div>
-                  <div
-                    className={`font-medium text-sm ${t.completed ? "line-through text-slate-400" : "text-slate-800"}`}
-                  >
-                    <span className="font-bold text-emerald-700">
-                      [{t.subject}]
-                    </span>{" "}
-                    {t.taskTitle}
-                  </div>
-                  <div className="text-xs text-slate-500">Due: {t.dueDate}</div>
-                </div>
-              </div>
-              <button
-                onClick={() => handleDeleteTask(t.id)}
-                className="text-red-500 hover:bg-red-50 px-2.5 py-1 rounded-lg text-xs font-medium"
+          tasks.map((t) => {
+            const badge = getDueBadge(t.dueDate, t.completed);
+            return (
+              <div
+                key={t.id}
+                className="p-3 border border-slate-200 rounded-xl flex justify-between items-center bg-slate-50/60"
               >
-                Remove
-              </button>
-            </div>
-          ))
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={t.completed}
+                    onChange={() => handleToggleTask(t.id)}
+                    className="w-4 h-4 accent-emerald-600 cursor-pointer"
+                  />
+                  <div>
+                    <div
+                      className={`font-medium text-sm ${t.completed ? "line-through text-slate-400" : "text-slate-800"}`}
+                    >
+                      <span className="font-bold text-emerald-700">
+                        [{t.subject}]
+                      </span>{" "}
+                      {t.taskTitle}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <span className="text-xs text-slate-500">
+                        Due: {t.dueDate}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badge.cls}`}
+                      >
+                        {badge.text}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleDeleteTask(t.id)}
+                  className="text-red-500 hover:bg-red-50 px-2.5 py-1 rounded-lg text-xs font-medium"
+                >
+                  Remove
+                </button>
+              </div>
+            );
+          })
         )}
       </div>
     </div>
