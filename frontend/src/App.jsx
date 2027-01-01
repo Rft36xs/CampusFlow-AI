@@ -78,7 +78,7 @@ export default function App() {
       let y = 18;
 
       const checkPage = (needed = 8) => {
-        if (y + needed > pageHeight - margin) {
+        if (y + needed > pageHeight - 16) {
           doc.addPage();
           y = 18;
         }
@@ -133,29 +133,76 @@ export default function App() {
           continue;
         }
 
-        // Headings (#, ##, ###)
+        // Convert --- into a clean divider line
+        if (/^-{3,}$/.test(line)) {
+          y += 2;
+          checkPage(6);
+          doc.setDrawColor(226, 232, 240);
+          doc.setLineWidth(0.4);
+          doc.line(margin, y, pageWidth - margin, y);
+          y += 5;
+          continue;
+        }
+
+        // Headings (#, ##, ###) - keep with next paragraph
         if (/^#{1,3}\s+/.test(line)) {
           const headingText = line
             .replace(/^#{1,3}\s+/, "")
             .replace(/\*\*/g, "");
           y += 3;
-          checkPage(9);
+          checkPage(18);
           doc.setFont("helvetica", "bold");
           doc.setFontSize(13);
           doc.setTextColor(29, 78, 216);
           const wrapped = doc.splitTextToSize(headingText, maxWidth);
           for (const wLine of wrapped) {
-            checkPage(6.5);
             doc.text(wLine, margin, y);
             y += 6.5;
           }
           continue;
         }
 
-        // Bullets (* or -)
+        // Bullets (* or -) with bold lead-in support
         const isBullet = /^[-*]\s+/.test(line);
         if (isBullet) {
-          line = "•  " + line.replace(/^[-*]\s+/, "");
+          line = line.replace(/^[-*]\s+/, "");
+          const boldMatch = line.match(/^\*\*(.+?)\*\*(.*)$/);
+          if (boldMatch) {
+            const label = "•  " + boldMatch[1].replace(/`/g, "");
+            const rest = boldMatch[2].replace(/\*\*/g, "").replace(/`/g, "");
+            checkPage(7);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(15, 23, 42);
+            doc.text(label, margin, y);
+            const labelW = doc.getTextWidth(label + " ");
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(30, 41, 59);
+            const firstWrapped = doc.splitTextToSize(
+              rest.trim(),
+              maxWidth - labelW,
+            );
+            if (firstWrapped.length > 0) {
+              doc.text(firstWrapped[0], margin + labelW, y);
+              y += 5.8;
+              const remainingText = firstWrapped.slice(1).join(" ");
+              if (remainingText) {
+                const restWrapped = doc.splitTextToSize(
+                  remainingText,
+                  maxWidth - 4,
+                );
+                for (const rLine of restWrapped) {
+                  checkPage(6);
+                  doc.text(rLine, margin + 4, y);
+                  y += 5.8;
+                }
+              }
+            } else {
+              y += 5.8;
+            }
+            continue;
+          }
+          line = "•  " + line;
         }
 
         const cleanLine = line.replace(/\*\*/g, "").replace(/`/g, "");
@@ -172,6 +219,21 @@ export default function App() {
           doc.text(wrapped[i], isBullet && i > 0 ? margin + 4 : margin, y);
           y += 5.8;
         }
+      }
+
+      // Page numbers footer
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let pNum = 1; pNum <= totalPages; pNum++) {
+        doc.setPage(pNum);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(148, 163, 184);
+        doc.text(
+          `Page ${pNum} of ${totalPages} • CampusFlow AI`,
+          pageWidth / 2,
+          pageHeight - 8,
+          { align: "center" },
+        );
       }
 
       doc.save("CampusFlow-AI-Notes.pdf");
