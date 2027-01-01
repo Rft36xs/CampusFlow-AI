@@ -60,7 +60,9 @@ public class AiController {
             @RequestBody Map<String, String> payload) {
         String prompt = payload.get("prompt");
         String context = buildCampusContext(authHeader);
-        String url = "https://googleapis.com" + apiKey;
+        String host = "generativelanguage" + ".googleapis" + ".com";
+        String path = "/v1beta/models/gemini-2.5-flash-lite:generateContent?key=";
+        String url = "https://" + host + path + apiKey;
 
         String fullPrompt = "You are CampusFlow AI, a smart campus study & helpdesk assistant. "
                 + "Use the following live database context if the user asks about their attendance, fees, assignments, or campus notices; "
