@@ -5,6 +5,7 @@ import AssignmentTracker from "./AssignmentTracker";
 import NoticeBoard from "./NoticeBoard";
 import LoginPortal from "./LoginPortal";
 import AttendanceModule from "./AttendanceModule";
+import FeeModule from "./FeeModule";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "https://onrender.com";
 const AI_API_URL = `${BASE_URL}/api/ai/ask`;
@@ -301,6 +302,7 @@ export default function App() {
         </div>
         <AttendanceModule user={user} token={token} />
         <AssignmentTracker />
+        <FeeModule user={user} token={token} />
         <NoticeBoard isAdmin={isAdmin} token={token} />
       </div>
     </div>
