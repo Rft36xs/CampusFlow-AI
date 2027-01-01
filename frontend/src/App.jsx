@@ -12,7 +12,6 @@ export default function App() {
   const [adminPin, setAdminPin] = useState("");
   const [verifyingPin, setVerifyingPin] = useState(false);
   const [pinError, setPinError] = useState("");
-  const [pinError, setPinError] = useState("");
   const [showPinInput, setShowPinInput] = useState(false);
   const [pin, setPin] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -26,6 +25,7 @@ export default function App() {
     e.preventDefault();
     if (!pin.trim()) return;
     setVerifyingPin(true);
+    setPinError("");
     setPinError("");
     setPinError("");
     try {
@@ -353,6 +353,14 @@ export default function App() {
                 Unlock
               </button>
             </form>
+          )}
+          {pinError && !isAdmin && (
+            <div className="w-full bg-red-50 border border-red-200 text-red-700 text-xs px-3 py-2 rounded-xl flex justify-between">
+              <span>⚠️ {pinError}</span>
+              <button type="button" onClick={() => setPinError("")}>
+                ✕
+              </button>
+            </div>
           )}
         </header>
 
