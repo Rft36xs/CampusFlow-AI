@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "https://onrender.com";
+const BASE_URL = import.meta.env.VITE_API_URL || "https://campusflow-backend-z39h.onrender.com";
 const CONTACT_URL = `${BASE_URL}/api/contact`;
 const WEB3_KEY = import.meta.env.VITE_WEB3FORMS_KEY || "";
 
@@ -43,7 +43,7 @@ export default function ContactForm({ user, token }) {
         }),
       });
       if (WEB3_KEY) {
-        await fetch("https://web3forms.com", {
+        await fetch("https://api.https://web3forms.com", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
