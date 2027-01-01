@@ -1,6 +1,6 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import html2pdf from "html2pdf.js";
+import { jsPDF } from "jspdf";
 import AssignmentTracker from "./AssignmentTracker";
 import NoticeBoard from "./NoticeBoard";
 
@@ -62,50 +62,119 @@ export default function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDownloadNotes = async () => {
-    const contentEl = document.getElementById("ai-reply-content");
-    if (!contentEl) return;
+  const handleDownloadNotes = () => {
+    if (!aiReply) return;
     setDownloadingPdf(true);
-
     try {
-      const cloned = contentEl.cloneNode(true);
-      cloned.querySelectorAll(".code-copy-btn").forEach((btn) => btn.remove());
+      const doc = new jsPDF({
+        unit: "mm",
+        format: "a4",
+        orientation: "portrait",
+      });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const maxWidth = pageWidth - margin * 2;
+      let y = 18;
 
-      const wrapper = document.createElement("div");
-      wrapper.innerHTML = `
-        <style>
-          .pdf-wrap { font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6; font-size: 13px; padding: 10px; background: #ffffff; }
-          .pdf-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; }
-          .pdf-title { font-size: 20px; font-weight: 800; color: #1e3a8a; margin: 0 0 4px 0; }
-          .pdf-sub { font-size: 11px; color: #64748b; margin: 0; }
-          h1, h2, h3 { color: #1d4ed8; margin-top: 16px; margin-bottom: 6px; font-weight: 700; page-break-after: avoid; break-after: avoid; }
-          p, li { page-break-inside: avoid; break-inside: avoid; }
-          ul, ol { padding-left: 20px; margin: 6px 0; }
-          li { margin-bottom: 4px; }
-          strong { color: #0f172a; }
-          pre { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; padding: 10px 12px !important; border-radius: 6px; white-space: pre-wrap; word-wrap: break-word; font-family: Consolas, monospace; font-size: 11.5px; margin: 10px 0; page-break-inside: avoid; break-inside: avoid; }
-          code { font-family: Consolas, monospace; background: #f1f5f9; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 11.5px; }
-          pre code { background: transparent; padding: 0; color: #0f172a !important; }
-        </style>
-        <div class="pdf-wrap">
-          <div class="pdf-header">
-            <div class="pdf-title">🎓 CampusFlow AI — Study Notes</div>
-            <div class="pdf-sub">Generated Smart Notes &amp; Code Reference</div>
-          </div>
-          ${cloned.innerHTML}
-        </div>
-      `;
-
-      const opt = {
-        margin: [12, 12, 12, 12],
-        filename: "CampusFlow-AI-Notes.pdf",
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["avoid-all", "css", "legacy"] },
+      const checkPage = (needed = 8) => {
+        if (y + needed > pageHeight - margin) {
+          doc.addPage();
+          y = 18;
+        }
       };
 
-      await html2pdf().set(opt).from(wrapper).save();
+      // Header
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.setTextColor(30, 58, 138);
+      doc.text("CampusFlow AI - Study Notes", margin, y);
+      y += 6;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(100, 116, 139);
+      doc.text("Generated Smart Notes & Code Reference", margin, y);
+      y += 4;
+
+      doc.setDrawColor(203, 213, 225);
+      doc.setLineWidth(0.5);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 8;
+
+      const lines = aiReply.split("\n");
+      let inCode = false;
+
+      for (let rawLine of lines) {
+        if (rawLine.trim().startsWith("```")) {
+          inCode = !inCode;
+          y += 2;
+          continue;
+        }
+
+        if (inCode) {
+          doc.setFont("courier", "normal");
+          doc.setFontSize(9.5);
+          doc.setTextColor(15, 23, 42);
+          const wrapped = doc.splitTextToSize(rawLine || " ", maxWidth - 6);
+          for (const wLine of wrapped) {
+            checkPage(5);
+            doc.setFillColor(248, 250, 252);
+            doc.rect(margin, y - 3.5, maxWidth, 5, "F");
+            doc.text(wLine, margin + 3, y);
+            y += 4.8;
+          }
+          continue;
+        }
+
+        let line = rawLine.trim();
+        if (!line) {
+          y += 3;
+          continue;
+        }
+
+        // Headings (#, ##, ###)
+        if (/^#{1,3}\s+/.test(line)) {
+          const headingText = line
+            .replace(/^#{1,3}\s+/, "")
+            .replace(/\*\*/g, "");
+          y += 3;
+          checkPage(9);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(13);
+          doc.setTextColor(29, 78, 216);
+          const wrapped = doc.splitTextToSize(headingText, maxWidth);
+          for (const wLine of wrapped) {
+            checkPage(6.5);
+            doc.text(wLine, margin, y);
+            y += 6.5;
+          }
+          continue;
+        }
+
+        // Bullets (* or -)
+        const isBullet = /^[-*]\s+/.test(line);
+        if (isBullet) {
+          line = "•  " + line.replace(/^[-*]\s+/, "");
+        }
+
+        const cleanLine = line.replace(/\*\*/g, "").replace(/`/g, "");
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.setTextColor(30, 41, 59);
+
+        const wrapped = doc.splitTextToSize(
+          cleanLine,
+          isBullet ? maxWidth - 4 : maxWidth,
+        );
+        for (let i = 0; i < wrapped.length; i++) {
+          checkPage(6);
+          doc.text(wrapped[i], isBullet && i > 0 ? margin + 4 : margin, y);
+          y += 5.8;
+        }
+      }
+
+      doc.save("CampusFlow-AI-Notes.pdf");
     } finally {
       setDownloadingPdf(false);
     }
