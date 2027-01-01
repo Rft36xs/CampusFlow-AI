@@ -49,14 +49,22 @@ export default function App() {
                     setTimeout(() => setCopied(false), 2000);
                       };
 
-                        const handleDownloadNotes = () => {
-                            if (!aiReply) return;
-                                const blob = new Blob([aiReply], { type: "text/plain;charset=utf-8" });
-                                    const link = document.createElement("a");
-                                        link.href = URL.createObjectURL(blob);
-                                            link.download = "CampusFlow-AI-Notes.txt";
-                                                link.click();
-                                                  };
+           const handleDownloadNotes = () => {
+    if (!aiReply) return;
+    const cleanText = aiReply
+      .replace(/### (.*)/g, "<h3>$1</h3>")
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br/>");
+
+    const htmlContent = `<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>CampusFlow AI Notes</title><style>body { font-family: Arial, sans-serif; line-height: 1.6; padding: 24px; max-width: 750px; margin: auto; color: #1e293b; background: #ffffff; } h2 { color: #6d28d9; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; } h3 { color: #1d4ed8; margin-top: 20px; }</style></head><body><h2>CampusFlow AI - Study Notes</h2><div>${cleanText}</div></body></html>`;
+
+    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "CampusFlow-AI-Notes.html";
+    link.click();
+  };
+
 
   return (
     <div className="min-h-screen bg-slate-100 p-4 md:p-8">
@@ -98,7 +106,13 @@ export default function App() {
             <button type="submit" disabled={loadingAi} className="bg-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-purple-700 disabled:opacity-50">{loadingAi ? "Generating..." : "Ask AI"}</button>
           </form>
           {aiReply && (
-            <div className="mt-4 p-5 bg-purple-50/70 border border-purple-200 rounded-xl text-slate-800 text-sm leading-relaxed space-y-2">
+                      
+                                <div className="mt-4 p-5 bg-purple-50/70 border border-purple-200 rounded-xl text-slate-800 text-sm leading-relaxed space-y-2 overflow-hidden break-words [&_pre]:overflow-x-auto [&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:p-3 [&_pre]:rounded-lg [&_pre]:my-2 [&_code]:text-xs">
+                                  
+                      
+                      
+                      charsetcharset
+
               <ReactMarkdown>{aiReply}</ReactMarkdown>            <div className="flex gap-2 mt-3">
                             <button
                                             type="button"
@@ -117,7 +131,7 @@ export default function App() {
                                                                                                                                                                                                                                   </button>
                                                                                                                                                                                                                                               </div>
 
-                                                                                                                                                                                                                                              
+
             </div>
           )}
         </div>
