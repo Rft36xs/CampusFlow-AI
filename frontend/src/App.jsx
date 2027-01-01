@@ -40,12 +40,10 @@ export default function App() {
         setShowPinInput(false);
         setPin("");
       } else {
-        setPinError("Galat Admin PIN! Server ne access reject kar diya.");
+        setPinError("Invalid Admin PIN");
       }
     } catch {
-      setPinError(
-        "Server se connection nahi ho paya. Thodi der baad try karein.",
-      );
+      setPinError("Server unavailable");
     } finally {
       setVerifyingPin(false);
     }
