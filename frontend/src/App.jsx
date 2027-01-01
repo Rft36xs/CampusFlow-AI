@@ -67,7 +67,10 @@ export default function App() {
     try {
       const res = await fetch(AI_API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ prompt: finalPrompt }),
       });
       const data = await res.json();
@@ -273,6 +276,27 @@ export default function App() {
               {loadingAi ? "Thinking..." : "✨ Ask AI"}
             </button>
           </form>
+          {user.role === "STUDENT" && (
+            <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+              <span className="text-[11px] font-semibold text-slate-400">
+                Ask Campus AI:
+              </span>
+              {[
+                "📊 What is my attendance?",
+                "💳 Do I have any due fees?",
+                "📚 Which assignments are pending?",
+              ].map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => setPrompt(q)}
+                  className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
           {aiReply && (
             <div className="mt-4 p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-800 text-sm leading-relaxed space-y-2 overflow-hidden break-words">
               <div id="ai-reply-content">
