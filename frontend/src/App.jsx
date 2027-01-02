@@ -94,36 +94,10 @@ export default function App() {
     if (!aiReply) return;
     setDownloadingPdf(true);
     try {
-      const doc = new jsPDF({ unit: "mm", format: "a4" });
-      let y = 18;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(16);
-      doc.setTextColor(30, 58, 138);
-      doc.text("CampusFlow AI - Study Notes", 15, y);
-      y += 8;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(11);
-      doc.setTextColor(30, 41, 59);
-      for (const raw of aiReply.split("\n")) {
-        const clean = raw
-          .replace(/^#{1,3}\s+/, "")
-          .replace(/\*\*/g, "")
-          .replace(/`/g, "")
-          .trim();
-        if (!clean) {
-          y += 3;
-          continue;
-        }
-        for (const line of doc.splitTextToSize(clean, 180)) {
-          if (y > 280) {
-            doc.addPage();
-            y = 18;
-          }
-          doc.text(line, 15, y);
-          y += 5.8;
-        }
-      }
-      doc.save("CampusFlow-AI-Notes.pdf");
+      downloadModernPdf(aiReply, user?.name || "Student");
+    } catch (err) {
+      console.error("PDF Export Error:", err);
+      alert("PDF export failed: " + err.message);
     } finally {
       setDownloadingPdf(false);
     }
