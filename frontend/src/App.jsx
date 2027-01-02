@@ -270,7 +270,7 @@ export default function App() {
             <h2 className="text-lg sm:text-xl font-bold text-slate-800">
               🤖 AI Study Assistant
             </h2>
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full">
+            <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1.5 rounded-2xl">
               {[
                 { id: "explain", label: "💡 Explain" },
                 { id: "mcq", label: "📝 5 MCQs" },
