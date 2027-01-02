@@ -30,6 +30,9 @@ export default function App() {
   const [loadingAi, setLoadingAi] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showPassModal, setShowPassModal] = useState(false);
+  const [showUsers, setShowUsers] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  useEffect(() => { if (user?.role === 'ADMIN' && token) { fetch(`${BASE_URL}/api/auth/users`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(d => d.length && setAllUsers(d)).catch(() => {}); } }, [user, token]);
   const chatKey = user ? `cf_ai_chat_${user.role}_${user.id || user.email}` : null;
   useEffect(() => {
     if (!chatKey) { setPrompt(""); setAiReply(""); return; }
@@ -63,14 +66,13 @@ export default function App() {
     setAiReply("");
   };
   const loadDirectory = async () => {
-    if (allUsers.length > 0) {
-      setAllUsers([]);
-      return;
-    }
-    const res = await fetch(`${BASE_URL}/api/auth/users`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok) setAllUsers(await res.json());
+    if (showUsers) { setShowUsers(false); return; }
+    setShowUsers(true);
+    if (allUsers.length > 0) return;
+    setLoadingUsers(true);
+    const res = await fetch(`${BASE_URL}/api/auth/users`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+    if (res && res.ok) setAllUsers(await res.json());
+    setLoadingUsers(false);
   };
 
   const handleAskAi = async (e) => {
@@ -187,18 +189,18 @@ export default function App() {
                 • {user.department}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 mt-2 sm:mt-0">
               <span
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${roleBadge.cls}`}
+                className={`whitespace-nowrap inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full border ${roleBadge.cls}`}
               >
                 {roleBadge.label}
               </span>
               {user.role === "ADMIN" && (
                 <button
                   onClick={loadDirectory}
-                  className="text-xs bg-amber-100 text-amber-900 px-3 py-1.5 rounded-full font-semibold"
+                  className="whitespace-nowrap inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-900 px-3 py-1.5 rounded-full font-semibold"
                 >
-                  {allUsers.length > 0 ? "Hide Users" : "👥 Users"}
+                  {loadingUsers ? "⏳ Loading..." : showUsers ? "Hide Users" : "👥 Users"}
                 </button>
               )}
               <button
@@ -209,7 +211,7 @@ export default function App() {
               </button>
             </div>
           </div>
-          {user.role === "ADMIN" && allUsers.length > 0 && (
+          {user.role === "ADMIN" && showUsers && allUsers.length > 0 && (
             <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {allUsers.map((u) => (
                 <div
