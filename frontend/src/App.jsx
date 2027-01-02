@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import { downloadModernPdf } from "./pdfExport";
+import { PasswordModal, BrandFooter } from "./BrandExtras";
 import AssignmentTracker from "./AssignmentTracker";
 import NoticeBoard from "./NoticeBoard";
 import LoginPortal from "./LoginPortal";
@@ -28,6 +29,7 @@ export default function App() {
   const [aiReply, setAiReply] = useState("");
   const [loadingAi, setLoadingAi] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showPassModal, setShowPassModal] = useState(false);
   const chatKey = user ? `cf_ai_chat_${user.role}_${user.id || user.email}` : null;
   useEffect(() => {
     if (!chatKey) { setPrompt(""); setAiReply(""); return; }
@@ -200,7 +202,7 @@ export default function App() {
                 </button>
               )}
               <button
-                onClick={handleLogout}
+                onClick={() => setShowPassModal(true)} className="text-xs border border-slate-300 bg-white text-slate-700 px-3 py-1.5 rounded-full font-semibold">Password</button><button onClick={handleLogout}
                 className="text-xs bg-slate-800 text-white px-3.5 py-1.5 rounded-full font-semibold"
               >
                 Logout
@@ -320,6 +322,8 @@ export default function App() {
         <FeeModule user={user} token={token} />
         <NoticeBoard isAdmin={isAdmin} token={token} />
         <ContactForm user={user} token={token} />
+        <BrandFooter baseUrl={BASE_URL} />
+        {showPassModal && <PasswordModal baseUrl={BASE_URL} token={token} onClose={() => setShowPassModal(false)} />}
       </div>
     </div>
   );

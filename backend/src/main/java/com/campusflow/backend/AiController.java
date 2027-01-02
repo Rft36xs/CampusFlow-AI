@@ -10,7 +10,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/ai")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"https://campus-flow-ai-nine.vercel.app", "http://localhost:5173"})
 public class AiController {
     @Value("${gemini.api.key}") private String apiKey;
     @Autowired private JwtUtil jwtUtil;

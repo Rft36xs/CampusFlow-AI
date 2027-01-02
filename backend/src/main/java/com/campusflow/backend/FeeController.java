@@ -10,7 +10,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/fees")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"https://campus-flow-ai-nine.vercel.app", "http://localhost:5173"})
 public class FeeController {
     @Autowired private FeeInvoiceRepository feeRepo;
     @Autowired private UserRepository userRepo;
@@ -43,8 +43,13 @@ public class FeeController {
     }
 
     @GetMapping("/student/{studentId}")
-    public List<FeeInvoice> studentFees(@PathVariable Long studentId) {
-        return feeRepo.findByStudentId(studentId);
+    public ResponseEntity<?> studentFees(@RequestHeader(value = "Authorization", required = false) String auth, @PathVariable Long studentId) {
+        Claims c = jwtUtil.parseToken(auth);
+        if (c == null) return ResponseEntity.status(401).build();
+        boolean admin = "ADMIN".equals(c.get("role", String.class));
+        Long uid = c.get("id", Number.class).longValue();
+        if (!admin && !uid.equals(studentId)) return ResponseEntity.status(403).build();
+        return ResponseEntity.ok(feeRepo.findByStudentId(studentId));
     }
 
     @PostMapping

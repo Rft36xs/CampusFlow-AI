@@ -9,7 +9,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/notices")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"https://campus-flow-ai-nine.vercel.app", "http://localhost:5173"})
 public class NoticeController {
     @Autowired private NoticeRepository noticeRepository;
     @Autowired private JwtUtil jwtUtil;

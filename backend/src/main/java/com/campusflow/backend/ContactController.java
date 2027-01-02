@@ -8,7 +8,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/contact")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"https://campus-flow-ai-nine.vercel.app", "http://localhost:5173"})
 public class ContactController {
     @Autowired private ContactRepository contactRepo;
     @Autowired private JwtUtil jwtUtil;

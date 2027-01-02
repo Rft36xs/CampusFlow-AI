@@ -24,7 +24,7 @@ export default function FeeModule({ user, token }) {
     const url = isAdmin ? FEE_URL : `${FEE_URL}/student/${user.id}`;
     const res = await fetch(
       url,
-      isAdmin ? { headers: { Authorization: `Bearer ${token}` } } : {},
+      { headers: { Authorization: `Bearer ${token}` } },
     );
     if (res.ok) setInvoices(await res.json());
   };

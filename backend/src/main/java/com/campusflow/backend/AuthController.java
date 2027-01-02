@@ -9,7 +9,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"https://campus-flow-ai-nine.vercel.app", "http://localhost:5173"})
 public class AuthController {
     @Autowired private UserRepository userRepo;
     @Autowired private JwtUtil jwtUtil;
@@ -70,4 +70,18 @@ public class AuthController {
         if (c == null || !"ADMIN".equals(c.get("role", String.class))) return ResponseEntity.status(401).build();
         return ResponseEntity.ok(userRepo.findAll().stream().map(this::dto).toList());
     }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePass(@RequestHeader(value = "Authorization", required = false) String auth, @RequestBody Map<String, String> b) {
+        Claims c = jwtUtil.parseToken(auth);
+        if (c == null) return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
+        String oldP = b.getOrDefault("oldPassword", ""), newP = b.getOrDefault("newPassword", "");
+        if (newP.length() < 6) return ResponseEntity.badRequest().body(Map.of("error", "Min 6 chars required"));
+        var opt = userRepo.findById(c.get("id", Number.class).longValue());
+        if (opt.isEmpty() || !jwtUtil.matches(oldP, opt.get().getPasswordHash()))
+            return ResponseEntity.status(400).body(Map.of("error", "Current password incorrect"));
+        User u = opt.get(); u.setPasswordHash(jwtUtil.hashPassword(newP)); userRepo.save(u);
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+    }
+
 }

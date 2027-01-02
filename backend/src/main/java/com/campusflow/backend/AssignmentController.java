@@ -3,7 +3,7 @@ import io.jsonwebtoken.Claims;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-@RestController @RequestMapping("/api/assignments") @CrossOrigin(origins = "*")
+@RestController @RequestMapping("/api/assignments") @CrossOrigin(origins = {"https://campus-flow-ai-nine.vercel.app", "http://localhost:5173"})
 public class AssignmentController {
     @Autowired private AssignmentRepository repo;
     @Autowired private JwtUtil jwtUtil;
