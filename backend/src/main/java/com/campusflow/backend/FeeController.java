@@ -15,6 +15,14 @@ public class FeeController {
     @Autowired private FeeInvoiceRepository feeRepo;
     @Autowired private UserRepository userRepo;
     @Autowired private JwtUtil jwtUtil;
+    @Autowired private AuditLogRepository auditRepo;
+    private void log(String auth, String msg) {
+        Claims c = jwtUtil.parseToken(auth);
+        AuditLog a = new AuditLog();
+        a.setActorName(c != null ? c.get("fullName", String.class) : "Admin");
+        a.setActorRole(c != null ? c.get("role", String.class) : "ADMIN");
+        a.setAction(msg); auditRepo.save(a);
+    }
 
     @PostConstruct
     public void seedSampleFees() {
@@ -58,7 +66,7 @@ public class FeeController {
         if (c == null || !"ADMIN".equals(c.get("role", String.class))) return ResponseEntity.status(401).build();
         userRepo.findById(inv.getStudentId()).ifPresent(u -> inv.setStudentName(u.getFullName()));
         inv.setStatus("PENDING");
-        return ResponseEntity.ok(feeRepo.save(inv));
+        FeeInvoice s = feeRepo.save(inv); log(auth, "Created fee invoice #" + s.getId() + " (₹" + s.getAmount() + ") for " + s.getStudentName()); return ResponseEntity.ok(s);
     }
 
     @PutMapping("/{id}/pay")

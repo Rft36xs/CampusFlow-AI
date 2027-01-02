@@ -13,6 +13,14 @@ import java.util.*;
 public class NoticeController {
     @Autowired private NoticeRepository noticeRepository;
     @Autowired private JwtUtil jwtUtil;
+    @Autowired private AuditLogRepository auditRepo;
+    private void log(String auth, String msg) {
+        Claims c = jwtUtil.parseToken(auth);
+        AuditLog a = new AuditLog();
+        a.setActorName(c != null ? c.get("fullName", String.class) : "Admin");
+        a.setActorRole(c != null ? c.get("role", String.class) : "ADMIN");
+        a.setAction(msg); auditRepo.save(a);
+    }
     @Value("${ADMIN_PIN:1234}") private String adminPin;
 
     private boolean canManage(String auth, String pin) {
@@ -35,7 +43,7 @@ public class NoticeController {
                                     @RequestHeader(value = "X-Admin-Pin", required = false) String pin,
                                     @RequestBody Notice n) {
         if (!canManage(auth, pin)) return ResponseEntity.status(401).body("Unauthorized");
-        return ResponseEntity.ok(noticeRepository.save(n));
+        Notice s = noticeRepository.save(n); log(auth, "Published notice: " + s.getTitle()); return ResponseEntity.ok(s);
     }
 
     @PutMapping("/{id}")
@@ -54,7 +62,7 @@ public class NoticeController {
                                        @RequestHeader(value = "X-Admin-Pin", required = false) String pin,
                                        @PathVariable Long id) {
         if (!canManage(auth, pin)) return ResponseEntity.status(401).build();
-        if (noticeRepository.existsById(id)) { noticeRepository.deleteById(id); return ResponseEntity.noContent().build(); }
+        if (noticeRepository.existsById(id)) { noticeRepository.deleteById(id); log(auth, "Deleted notice #" + id); return ResponseEntity.noContent().build(); }
         return ResponseEntity.notFound().build();
     }
 }

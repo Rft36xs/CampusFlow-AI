@@ -12,6 +12,18 @@ import java.util.*;
 @RequestMapping("/api/ai")
 @CrossOrigin(origins = {"https://campus-flow-ai-nine.vercel.app", "http://localhost:5173"})
 public class AiController {
+    private final java.util.concurrent.ConcurrentHashMap<String, Deque<Long>> rateMap = new java.util.concurrent.ConcurrentHashMap<>();
+    private boolean allowReq(String auth) {
+        Claims c = jwtUtil.parseToken(auth);
+        String key = c != null ? String.valueOf(c.get("id")) : "guest";
+        long now = System.currentTimeMillis();
+        Deque<Long> q = rateMap.computeIfAbsent(key, k -> new ArrayDeque<>());
+        synchronized (q) {
+            while (!q.isEmpty() && now - q.peekFirst() > 60000) q.pollFirst();
+            if (q.size() >= 8) return false;
+            q.addLast(now); return true;
+        }
+    }
     @Value("${gemini.api.key}") private String apiKey;
     @Autowired private JwtUtil jwtUtil;
     @Autowired private SubjectRepository subjectRepo;
@@ -58,6 +70,7 @@ public class AiController {
     public ResponseEntity<Map<String, String>> askAi(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody Map<String, String> payload) {
+        if (!allowReq(authHeader)) return ResponseEntity.status(429).body(Map.of("reply", "⏳ Rate limit reached: Max 8 AI queries per minute. Please wait a moment."));
         String prompt = payload.get("prompt");
         String context = buildCampusContext(authHeader);
         String host = "generativelanguage" + ".googleapis" + ".com";
