@@ -5,6 +5,7 @@ import lombok.Data;
 public class Assignment {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    private Long userId;
     private String subject;
     private String taskTitle;
     private String dueDate;

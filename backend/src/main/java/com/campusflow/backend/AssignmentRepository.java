@@ -1,3 +1,6 @@
 package com.campusflow.backend;
 import org.springframework.data.jpa.repository.JpaRepository;
-public interface AssignmentRepository extends JpaRepository<Assignment, Long> {}
+import java.util.List;
+public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
+    List<Assignment> findByUserId(Long userId);
+}

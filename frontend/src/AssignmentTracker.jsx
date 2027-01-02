@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 const BASE_URL = import.meta.env.VITE_API_URL || "https://onrender.com";
 const TASK_API_URL = `${BASE_URL}/api/assignments`;
 
+const authHdr = (j) => ({ ...(j ? { "Content-Type": "application/json" } : {}), Authorization: "Bearer " + (localStorage.getItem("cf_token") || "") });
 export default function AssignmentTracker() {
   const [tasks, setTasks] = useState([]);
   const [subject, setSubject] = useState("");
@@ -16,7 +17,7 @@ export default function AssignmentTracker() {
 
   const fetchTasks = async () => {
     try {
-      const res = await fetch(TASK_API_URL);
+      const res = await fetch(TASK_API_URL, { headers: authHdr() });
       const data = await res.json();
       if (Array.isArray(data)) setTasks(data);
     } catch (err) {
@@ -29,7 +30,7 @@ export default function AssignmentTracker() {
     if (!subject.trim() || !taskTitle.trim()) return;
     const res = await fetch(TASK_API_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHdr(true),
       body: JSON.stringify({
         subject,
         taskTitle,
@@ -50,7 +51,7 @@ export default function AssignmentTracker() {
       prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
     );
     try {
-      await fetch(`${TASK_API_URL}/${id}/toggle`, { method: "PUT" });
+      await fetch(`${TASK_API_URL}/${id}/toggle`, { method: "PUT", headers: authHdr() });
     } catch {
       fetchTasks();
     }
@@ -59,7 +60,7 @@ export default function AssignmentTracker() {
   const handleDeleteTask = async (id) => {
     setTasks((prev) => prev.filter((t) => t.id !== id));
     try {
-      await fetch(`${TASK_API_URL}/${id}`, { method: "DELETE" });
+      await fetch(`${TASK_API_URL}/${id}`, { method: "DELETE", headers: authHdr() });
     } catch {
       fetchTasks();
     }
