@@ -214,8 +214,7 @@ export default function App() {
                   {loadingUsers ? "⏳ Loading..." : showUsers ? "Hide Users" : "👥 Users"}
                 </button>
               )}
-              <button
-                onClick={() => setShowAuditModal(true)} className="whitespace-nowrap inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full font-semibold border border-indigo-200">📜 Audit</button>}}<button onClick={() => setShowPassModal(true)} className="text-xs border border-slate-300 bg-white text-slate-700 px-3 py-1.5 rounded-full font-semibold">Password</button><button onClick={handleLogout}
+              {user?.role === "ADMIN" && <button onClick={() => setShowAuditModal(true)} className="whitespace-nowrap inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full font-semibold border border-indigo-200">📜 Audit</button>}}<button onClick={() => setShowPassModal(true)} className="text-xs border border-slate-300 bg-white text-slate-700 px-3 py-1.5 rounded-full font-semibold">Password</button><button onClick={handleLogout}
                 className="text-xs bg-slate-800 text-white px-3.5 py-1.5 rounded-full font-semibold"
               >
                 Logout
