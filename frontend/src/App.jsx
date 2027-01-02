@@ -27,6 +27,7 @@ export default function App() {
   const [prompt, setPrompt] = useState("");
   const [aiMode, setAiMode] = useState("explain");
   const [aiReply, setAiReply] = useState("");
+  const [aiImage, setAiImage] = useState("");
   const [loadingAi, setLoadingAi] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showPassModal, setShowPassModal] = useState(false);
@@ -46,12 +47,14 @@ export default function App() {
   useEffect(() => { if (user?.role === 'ADMIN' && token) { fetch(`${BASE_URL}/api/auth/users`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(d => d.length && setAllUsers(d)).catch(() => {}); } }, [user, token]);
   const chatKey = user ? `cf_ai_chat_${user.role}_${user.id || user.email}` : null;
   useEffect(() => {
-    if (!chatKey) { setPrompt(""); setAiReply(""); return; }
+    if (!chatKey) { setPrompt(""); setAiReply("");
+    setAiImage(""); return; }
     try {
       const saved = JSON.parse(localStorage.getItem(chatKey) || "{}");
       setPrompt(saved.prompt || "");
       setAiReply(saved.aiReply || "");
-    } catch { setPrompt(""); setAiReply(""); }
+    } catch { setPrompt(""); setAiReply("");
+    setAiImage(""); }
   }, [chatKey]);
   useEffect(() => {
     if (chatKey && (prompt || aiReply)) {
@@ -75,6 +78,7 @@ export default function App() {
     setAllUsers([]);
     setPrompt("");
     setAiReply("");
+    setAiImage("");
   };
   const loadDirectory = async () => {
     if (showUsers) { setShowUsers(false); return; }
@@ -94,8 +98,29 @@ export default function App() {
       finalPrompt = `Generate 5 multiple-choice practice questions with answers on: ${prompt}`;
     if (aiMode === "summary")
       finalPrompt = `Give a quick exam-revision bullet summary on: ${prompt}`;
+    if (aiMode === "image") {
+      setLoadingAi(true);
+      setAiReply("");
+      setAiImage("");
+      try {
+        const res = await fetch(AI_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ prompt: `Convert this into a short 10-word English image description only, no extra text: ${prompt}` }),
+        });
+        const data = await res.json();
+        const desc = (data.reply || prompt).trim();
+        setAiImage(`https://image.pollinations.ai/prompt/${encodeURIComponent(desc)}?width=768&height=768&nologo=true&seed=${Date.now()}`);
+      } catch {
+        setAiImage(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&nologo=true`);
+      } finally {
+        setLoadingAi(false);
+      }
+      return;
+    }
     setLoadingAi(true);
     setAiReply("");
+    setAiImage("");
     try {
       const res = await fetch(AI_API_URL, {
         method: "POST",
@@ -250,6 +275,7 @@ export default function App() {
                 { id: "explain", label: "💡 Explain" },
                 { id: "mcq", label: "📝 5 MCQs" },
                 { id: "summary", label: "⚡ Quick Notes" },
+              { id: "image", label: "🎨 Image" },
               ].map((m) => (
                 <button
                   key={m.id}
@@ -302,7 +328,13 @@ export default function App() {
               ))}
             </div>
           )}
-          {aiReply && (
+          {aiImage && (
+          <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-center">
+            <img src={aiImage} alt="AI Generated" className="mx-auto rounded-xl max-h-96 shadow-md" />
+            <a href={aiImage} target="_blank" rel="noreferrer" className="inline-block mt-3 px-4 py-1.5 bg-purple-600 text-white text-xs font-semibold rounded-xl">🔍 Open Full Image</a>
+          </div>
+        )}
+        {aiReply && (
             <div className="mt-4 p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-800 text-sm leading-relaxed space-y-2 overflow-hidden break-words">
               <div id="ai-reply-content">
                 <ReactMarkdown components={{ pre: CodeBlock }}>
