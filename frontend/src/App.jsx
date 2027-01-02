@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import { downloadModernPdf } from "./pdfExport";
 import AssignmentTracker from "./AssignmentTracker";
@@ -28,6 +28,20 @@ export default function App() {
   const [aiReply, setAiReply] = useState("");
   const [loadingAi, setLoadingAi] = useState(false);
   const [copied, setCopied] = useState(false);
+  const chatKey = user ? `cf_ai_chat_${user.role}_${user.id || user.email}` : null;
+  useEffect(() => {
+    if (!chatKey) { setPrompt(""); setAiReply(""); return; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(chatKey) || "{}");
+      setPrompt(saved.prompt || "");
+      setAiReply(saved.aiReply || "");
+    } catch { setPrompt(""); setAiReply(""); }
+  }, [chatKey]);
+  useEffect(() => {
+    if (chatKey && (prompt || aiReply)) {
+      localStorage.setItem(chatKey, JSON.stringify({ prompt, aiReply }));
+    }
+  }, [chatKey, prompt, aiReply]);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const isAdmin = user?.role === "ADMIN" || user?.role === "FACULTY";
@@ -43,6 +57,8 @@ export default function App() {
     setToken("");
     setUser(null);
     setAllUsers([]);
+    setPrompt("");
+    setAiReply("");
   };
   const loadDirectory = async () => {
     if (allUsers.length > 0) {
